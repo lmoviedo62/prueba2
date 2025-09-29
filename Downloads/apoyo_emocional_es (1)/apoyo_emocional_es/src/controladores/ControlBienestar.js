@@ -1,0 +1,7 @@
+import { ColaFIFO } from '../modelos/ColaFIFO.js'; import { ServicioAlmacen } from '../servicios/ServicioAlmacen.js';
+export class ControlBienestar{
+  constructor(){ this.form=document.querySelector('#form-fifo'); this.lista=document.querySelector('#fifo-cola'); this.btnAt=document.querySelector('#btn-atender'); this.btnVac=document.querySelector('#btn-vaciar'); this.cola=new ColaFIFO(ServicioAlmacen.leer('cola',[])); }
+  init(){ this.render(); this.form?.addEventListener('submit',e=>{e.preventDefault(); const n=document.querySelector('#fifo-nombre').value; const m=document.querySelector('#fifo-motivo').value; if(!n||!m)return; this.cola.encolar({nombre:n,motivo:m}); this.persist(); this.render(); this.form.reset(); }); this.btnAt?.addEventListener('click',()=>{ if(this.cola.estaVacia()){alert('No hay casos'); return;} const c=this.cola.atender(); this.persist(); this.render(); alert('Atendiendo '+c.nombre); }); this.btnVac?.addEventListener('click',()=>{ this.cola.vaciar(); this.persist(); this.render(); }); }
+  persist(){ ServicioAlmacen.guardar('cola',this.cola.aArreglo()); }
+  render(){ this.lista.innerHTML=''; this.cola.aArreglo().forEach((c,i)=>{const li=document.createElement('li'); li.textContent=`${i+1}. ${c.nombre} — ${c.motivo}`; this.lista.appendChild(li);}); }
+}
