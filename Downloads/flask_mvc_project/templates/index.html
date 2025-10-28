@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lista de Tareas</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <h1>Lista de Tareas</h1>
+    <form action="{{ url_for('todo_controller.add_task') }}" method="POST">
+        <input type="text" name="title" placeholder="Nueva tarea" required>
+        <button type="submit">Agregar</button>
+    </form>
+
+    <ul>
+        {% for task in tasks %}
+            <li>
+                <span {% if task.done %} style="text-decoration: line-through;" {% endif %}>{{ task.title }}</span>
+                {% if not task.done %}
+                    <a href="{{ url_for('todo_controller.complete_task', id=task.id) }}">Completar</a>
+                {% endif %}
+                <a href="{{ url_for('todo_controller.delete_task', id=task.id) }}">Eliminar</a>
+            </li>
+        {% endfor %}
+    </ul>
+</body>
+</html>

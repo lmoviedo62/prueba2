@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Consulta y Actualización de Datos</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f9;
+            margin: 0;
+            padding: 0;
+        }
+
+        header {
+            background-color: #333;
+            color: #fff;
+            padding: 20px;
+            text-align: center;
+        }
+
+        main {
+            margin: 20px;
+        }
+
+        .form-container {
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        input[type="text"], input[type="number"] {
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+
+        button {
+            background-color: #4CAF50;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #45a049;
+        }
+
+        table {
+            width: 100%;
+            margin-top: 20px;
+            border-collapse: collapse;
+        }
+
+        table, th, td {
+            border: 1px solid #ddd;
+        }
+
+        th, td {
+            padding: 8px;
+            text-align: left;
+        }
+
+        th {
+            background-color: #f2f2f2;
+        }
+
+        #ultima-modificacion {
+            margin-top: 20px;
+            font-size: 14px;
+            color: #555;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Consulta y Actualización de Datos</h1>
+    </header>
+    <main>
+        <div class="form-container">
+            <label for="criterio-busqueda">Ingrese el nombre para consultar:</label>
+            <input type="text" id="criterio-busqueda" name="criterio">
+            <button id="btn-consultar">Consultar</button>
+        </div>
+
+        <div id="resultado-consulta">
+            <h3>Datos encontrados:</h3>
+            <table id="tabla-datos">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Nombre</th>
+                        <th>Edad</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+
+            <p id="ultima-modificacion">Última modificación: </p>
+        </div>
+
+        <div class="form-container">
+            <h3>Actualizar datos</h3>
+            <label for="nombre-actualizar">Nombre:</label>
+            <input type="text" id="nombre-actualizar">
+            <label for="edad-actualizar">Edad:</label>
+            <input type="number" id="edad-actualizar">
+            <button id="btn-actualizar">Actualizar</button>
+        </div>
+    </main>
+
+    <script>
+        document.getElementById('btn-consultar').addEventListener('click', function() {
+            let criterio = document.getElementById('criterio-busqueda').value;
+            if (criterio) {
+                fetch(`consultar.php?criterio=${criterio}`)
+                    .then(response => response.json())
+                    .then(data => {
+                        let tabla = document.getElementById('tabla-datos').getElementsByTagName('tbody')[0];
+                        tabla.innerHTML = '';
+                        data.forEach(dato => {
+                            let fila = tabla.insertRow();
+                            fila.insertCell(0).innerText = dato.id;
+                            fila.insertCell(1).innerText = dato.nombre;
+                            fila.insertCell(2).innerText = dato.edad;
+                        });
+                        document.getElementById('ultima-modificacion').innerText = `Última modificación: ${data[0].ultima_modificacion}`;
+                    });
+            }
+        });
+
+        document.getElementById('btn-actualizar').addEventListener('click', function() {
+            let nombre = document.getElementById('nombre-actualizar').value;
+            let edad = document.getElementById('edad-actualizar').value;
+            let id = 1; // Aquí pondrías el ID que desees actualizar, por ejemplo, obtenido de la tabla.
+
+            fetch('actualizar.php', {
+                method: 'POST',
+                body: new URLSearchParams({
+                    'id': id,
+                    'nombre': nombre,
+                    'edad': edad
+                })
+            }).then(response => response.text())
+              .then(text => alert(text));
+        });
+    </script>
+</body>
+</html>
+
