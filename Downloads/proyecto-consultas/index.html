@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Proyecto de Consultas (CRUD + Última acción)</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="container">
+    <h1>Proyecto de Consultas</h1>
+    <p class="subtitle">Crea, consulta, modifica y borra datos. El sistema muestra la fecha y hora de la última acción.</p>
+  </header>
+
+  <main class="container">
+    <section class="card">
+      <h2>Agregar dato</h2>
+      <form id="form-agregar" class="grid">
+        <label>
+          <span>Nombre</span>
+          <input required type="text" id="nombre" placeholder="Ej: Producto A"/>
+        </label>
+        <label>
+          <span>Valor</span>
+          <input required type="text" id="valor" placeholder="Ej: 123"/>
+        </label>
+        <button type="submit" class="btn primario">Agregar</button>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2>Consulta</h2>
+      <div class="grid">
+        <label>
+          <span>Buscar por nombre o valor</span>
+          <input type="search" id="busqueda" placeholder="Escribe para filtrar..."/>
+        </label>
+        <button id="limpiar-filtro" class="btn">Limpiar</button>
+      </div>
+      <div class="tabla-wrapper">
+        <table id="tabla">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Nombre</th>
+              <th>Valor</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="tbody">
+            <!-- Filas generadas dinámicamente -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Última acción</h2>
+      <p id="ultima-accion">Aún no hay acciones.</p>
+    </section>
+  </main>
+
+  <!-- Modal de edición -->
+  <dialog id="modal-editar">
+    <form id="form-editar" method="dialog" class="modal-card">
+      <h3>Editar dato</h3>
+      <input type="hidden" id="editar-id"/>
+      <label>
+        <span>Nombre</span>
+        <input type="text" id="editar-nombre" required/>
+      </label>
+      <label>
+        <span>Valor</span>
+        <input type="text" id="editar-valor" required/>
+      </label>
+      <menu class="modal-actions">
+        <button value="cancel" class="btn">Cancelar</button>
+        <button id="guardar-cambios" class="btn primario">Guardar</button>
+      </menu>
+    </form>
+  </dialog>
+
+  <footer class="container footer">
+    <small>Datos guardados en tu navegador con <code>localStorage</code>. No requiere servidor.</small>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
