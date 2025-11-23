@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chat de apoyo - Serena</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #f5f7fa 0%, #e8edf4 100%);
+      min-height: 100vh;
+    }
+
+    .navbar {
+      background: linear-gradient(90deg, #8b5cf6, #a855f7);
+      padding: 16px 0;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    .navbar-content {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .navbar-brand {
+      color: white;
+      font-size: 22px;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .navbar-links {
+      display: flex;
+      gap: 24px;
+    }
+
+    .navbar-links a {
+      color: white;
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 500;
+      padding: 8px 16px;
+      border-radius: 8px;
+      transition: background 0.2s;
+    }
+
+    .navbar-links a:hover {
+      background: rgba(255, 255, 255, 0.15);
+    }
+
+    .container {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 32px 20px;
+    }
+
+    .intro-card {
+      background: white;
+      border-radius: 16px;
+      padding: 24px;
+      margin-bottom: 24px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+      border-left: 5px solid #8b5cf6;
+    }
+
+    .intro-card h2 {
+      color: #1f2937;
+      font-size: 20px;
+      margin-bottom: 12px;
+    }
+
+    .intro-card p {
+      color: #6b7280;
+      line-height: 1.6;
+      font-size: 14px;
+    }
+
+    .disclaimer {
+      background: #fef3c7;
+      border-left: 3px solid #f59e0b;
+      padding: 12px;
+      margin-top: 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      color: #92400e;
+    }
+
+    .chat-card {
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      height: calc(100vh - 400px);
+      min-height: 500px;
+    }
+
+    .chat-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      padding-bottom: 16px;
+      border-bottom: 2px solid #f3f4f6;
+    }
+
+    .chat-title {
+      font-size: 20px;
+      color: #8b5cf6;
+      font-weight: 600;
+    }
+
+    .emotion-section {
+      margin-bottom: 20px;
+    }
+
+    .emotion-label {
+      font-size: 14px;
+      font-weight: 600;
+      color: #374151;
+      margin-bottom: 12px;
+      display: block;
+    }
+
+    .emotion-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .emotion-btn {
+      padding: 10px 18px;
+      border-radius: 20px;
+      border: 2px solid;
+      background: white;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .emotion-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+
+    .emotion-btn.muy-mal { color: #dc2626; border-color: #dc2626; }
+    .emotion-btn.muy-mal:hover { background: #fee2e2; }
+    
+    .emotion-btn.triste { color: #f59e0b; border-color: #f59e0b; }
+    .emotion-btn.triste:hover { background: #fef3c7; }
+    
+    .emotion-btn.neutral { color: #6b7280; border-color: #6b7280; }
+    .emotion-btn.neutral:hover { background: #f3f4f6; }
+    
+    .emotion-btn.bien { color: #10b981; border-color: #10b981; }
+    .emotion-btn.bien:hover { background: #d1fae5; }
+    
+    .emotion-btn.muy-bien { color: #3b82f6; border-color: #3b82f6; }
+    .emotion-btn.muy-bien:hover { background: #dbeafe; }
+
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px;
+      background: #f9fafb;
+      border-radius: 12px;
+      margin-bottom: 20px;
+      border: 1px solid #e5e7eb;
+    }
+
+    .message {
+      margin-bottom: 16px;
+      animation: fadeIn 0.3s ease-in;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .message.serena { text-align: left; }
+    .message.user { text-align: right; }
+
+    .message-content {
+      display: inline-block;
+      max-width: 80%;
+      padding: 12px 16px;
+      border-radius: 12px;
+      line-height: 1.6;
+      font-size: 14px;
+      white-space: pre-wrap;
+    }
+
+    .message.serena .message-content {
+      background: white;
+      color: #374151;
+      border: 1px solid #e5e7eb;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+    }
+
+    .message.user .message-content {
+      background: #8b5cf6;
+      color: white;
+    }
+
+    .message-sender {
+      font-size: 12px;
+      color: #6b7280;
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+
+    .option-buttons {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .option-btn {
+      padding: 10px 16px;
+      background: linear-gradient(135deg, #8b5cf6, #a855f7);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 13px;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.2s;
+      font-weight: 500;
+    }
+
+    .option-btn:hover {
+      transform: translateX(5px);
+      box-shadow: 0 4px 12px rgba(139, 92, 246, 0.4);
+    }
+
+    .continue-buttons {
+      display: flex;
+      gap: 10px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+
+    .continue-btn {
+      padding: 10px 20px;
+      border: 2px solid;
+      border-radius: 10px;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-weight: 600;
+      background: white;
+    }
+
+    .continue-btn.more-help {
+      color: #8b5cf6;
+      border-color: #8b5cf6;
+    }
+
+    .continue-btn.more-help:hover {
+      background: #8b5cf6;
+      color: white;
+    }
+
+    .continue-btn.finish {
+      color: #10b981;
+      border-color: #10b981;
+    }
+
+    .continue-btn.finish:hover {
+      background: #10b981;
+      color: white;
+    }
+
+    .input-area {
+      display: flex;
+      gap: 12px;
+      align-items: flex-end;
+    }
+
+    .chat-input {
+      flex: 1;
+      padding: 12px 16px;
+      border: 2px solid #e5e7eb;
+      border-radius: 12px;
+      font-size: 14px;
+      font-family: inherit;
+      transition: border-color 0.2s;
+      resize: none;
+      min-height: 48px;
+      max-height: 120px;
+    }
+
+    .chat-input:focus {
+      outline: none;
+      border-color: #8b5cf6;
+      box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.1);
+    }
+
+    .btn-send {
+      padding: 12px 24px;
+      background: linear-gradient(135deg, #8b5cf6, #a855f7);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-send:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(139, 92, 246, 0.4);
+    }
+
+    @media (max-width: 768px) {
+      .emotion-buttons { flex-direction: column; }
+      .emotion-btn { width: 100%; justify-content: center; }
+      .message-content { max-width: 90%; }
+      .continue-buttons { flex-direction: column; }
+      .continue-btn { width: 100%; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="navbar-content">
+      <a href="/" class="navbar-brand">💜 Serena</a>
+      <div class="navbar-links">
+        <a href="/panel">Panel</a>
+        <a href="/chat">Chat</a>
+        <a href="/sos">Ayuda</a>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container">
+    <div class="intro-card">
+      <h2>🤗 Bienvenido/a al espacio de apoyo emocional</h2>
+      <p>
+        Soy Serena, tu asistente de apoyo emocional. Cada vez que uses una técnica, te daré una versión diferente para que siempre tengas contenido fresco y útil.
+      </p>
+      <div class="disclaimer">
+        <strong>⚠️ Importante:</strong> Soy una herramienta de apoyo inicial, no reemplazo 
+        la atención psicológica profesional. Si estás en crisis, contacta inmediatamente con 
+        Bienestar Universitario o la Línea 106 (24/7).
+      </div>
+    </div>
+
+    <div class="chat-card">
+      <div class="chat-header">
+        <div class="chat-title">Conversación con Serena</div>
+      </div>
+
+      <div class="emotion-section">
+        <label class="emotion-label">¿Cómo te sientes en este momento?</label>
+        <div class="emotion-buttons">
+          <button class="emotion-btn muy-mal" data-emotion="muy_mal">😢 Muy mal</button>
+          <button class="emotion-btn triste" data-emotion="triste">😔 Triste</button>
+          <button class="emotion-btn neutral" data-emotion="neutral">😐 Neutral</button>
+          <button class="emotion-btn bien" data-emotion="bien">🙂 Bien</button>
+          <button class="emotion-btn muy-bien" data-emotion="muy_bien">😊 Muy bien</button>
+        </div>
+      </div>
+
+      <div class="chat-messages" id="chatMessages">
+        <div class="message serena">
+          <div class="message-sender">💜 Serena</div>
+          <div class="message-content">Hola, soy Serena. Estoy aquí para acompañarte y escucharte.
+
+En este espacio seguro y confidencial, puedes expresar lo que sientes sin miedo a ser juzgado/a. Todas tus emociones son válidas y tienen sentido.
+
+¿Cómo te sientes hoy? Puedes seleccionar una emoción arriba o escribirme directamente lo que necesites compartir.</div>
+        </div>
+      </div>
+
+      <div class="input-area">
+        <textarea 
+          id="chatInput" 
+          class="chat-input" 
+          placeholder="Escribe aquí lo que sientes o necesitas compartir..."
+          rows="1"
+        ></textarea>
+        <button id="chatSend" class="btn-send">Enviar 📤</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const emotionButtons = document.querySelectorAll(".emotion-btn");
+    const chatMessages = document.getElementById("chatMessages");
+    const chatInput = document.getElementById("chatInput");
+    const chatSend = document.getElementById("chatSend");
+    let currentEmotion = null;
+
+    function addMessage(text, sender, options = null, showContinueButtons = false) {
+      const messageDiv = document.createElement('div');
+      messageDiv.className = `message ${sender}`;
+      
+      const senderDiv = document.createElement('div');
+      senderDiv.className = 'message-sender';
+      senderDiv.textContent = sender === 'serena' ? '💜 Serena' : '👤 Tú';
+      
+      const contentDiv = document.createElement('div');
+      contentDiv.className = 'message-content';
+      contentDiv.textContent = text;
+      
+      messageDiv.appendChild(senderDiv);
+      messageDiv.appendChild(contentDiv);
+      
+      if (options && options.length > 0) {
+        const optionsDiv = document.createElement('div');
+        optionsDiv.className = 'option-buttons';
+        
+        options.forEach(option => {
+          const btn = document.createElement('button');
+          btn.className = 'option-btn';
+          btn.textContent = option.label;
+          // ✨ CAMBIO IMPORTANTE: Ahora llamamos a la API para obtener contenido rotativo
+          btn.onclick = () => showOptionContentRotative(option);
+          optionsDiv.appendChild(btn);
+        });
+        
+        contentDiv.appendChild(optionsDiv);
+      }
+      
+      if (showContinueButtons) {
+        const continueDiv = document.createElement('div');
+        continueDiv.className = 'continue-buttons';
+        
+        const moreHelpBtn = document.createElement('button');
+        moreHelpBtn.className = 'continue-btn more-help';
+        moreHelpBtn.textContent = '🔄 Quiero más ayuda';
+        moreHelpBtn.onclick = () => showMoreHelp();
+        
+        const finishBtn = document.createElement('button');
+        finishBtn.className = 'continue-btn finish';
+        finishBtn.textContent = '✅ Finalizar conversación';
+        finishBtn.onclick = () => finishChat();
+        
+        continueDiv.appendChild(moreHelpBtn);
+        continueDiv.appendChild(finishBtn);
+        contentDiv.appendChild(continueDiv);
+      }
+      
+      chatMessages.appendChild(messageDiv);
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+
+    // ✨ NUEVA FUNCIÓN: Obtiene contenido rotativo del backend
+    async function showOptionContentRotative(option) {
+      addMessage(`Seleccioné: ${option.label}`, 'user');
+      
+      try {
+        // Llamar al endpoint que devuelve contenido rotativo
+        const response = await fetch('/api/v1/chatbot/option-detail', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ option_id: option.id })
+        });
+        
+        if (response.ok) {
+          const data = await response.json();
+          
+          setTimeout(() => {
+            addMessage(data.contenido, 'serena');
+            
+            setTimeout(() => {
+              addMessage('¿Qué te gustaría hacer ahora?', 'serena', null, true);
+            }, 800);
+          }, 500);
+        } else {
+          console.error('Error al obtener contenido');
+          addMessage('Hubo un error al cargar el contenido. Por favor intenta de nuevo.', 'serena');
+        }
+      } catch (error) {
+        console.error('Error:', error);
+        addMessage('Hubo un error al cargar el contenido. Por favor intenta de nuevo.', 'serena');
+      }
+    }
+
+    function showMoreHelp() {
+      addMessage('Quiero más ayuda', 'user');
+      
+      setTimeout(() => {
+        if (currentEmotion) {
+          addMessage('Perfecto. Aquí tienes más opciones de apoyo basadas en cómo te sientes:', 'serena');
+          
+          setTimeout(async () => {
+            try {
+              const response = await fetch('/api/v1/chatbot/emotion', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ emotion: currentEmotion })
+              });
+              
+              if (response.ok) {
+                const data = await response.json();
+                addMessage(data.mensaje, 'serena', data.opciones);
+              } else {
+                addMessage('Hubo un error al cargar las opciones. Por favor intenta de nuevo.', 'serena');
+              }
+            } catch (error) {
+              console.error('Error:', error);
+              addMessage('Hubo un error al cargar las opciones. Por favor intenta de nuevo.', 'serena');
+            }
+          }, 500);
+        } else {
+          addMessage('Por favor, selecciona primero cómo te sientes usando los botones de arriba, o escríbeme directamente.', 'serena');
+        }
+      }, 500);
+    }
+
+    function finishChat() {
+      addMessage('Finalizar conversación', 'user');
+      
+      setTimeout(() => {
+        addMessage(`Gracias por confiar en mí y compartir este espacio. 💜
+
+Recuerda:
+✅ Tus emociones son válidas
+✅ No estás solo/a
+✅ Siempre puedes volver cuando lo necesites
+
+RECURSOS DISPONIBLES 24/7:
+📞 Línea 106 - Línea de la vida
+📞 Línea 123 - Emergencias
+📧 bienestar@ucatolica.edu.co
+
+Si en algún momento necesitas ayuda urgente, no dudes en contactarlos.
+
+Cuídate mucho. Aquí estaré cuando me necesites. 🌟`, 'serena');
+        
+        currentEmotion = null;
+      }, 500);
+    }
+
+    emotionButtons.forEach(btn => {
+      btn.addEventListener("click", async () => {
+        const emotion = btn.dataset.emotion;
+        const emotionText = btn.textContent.trim();
+        currentEmotion = emotion;
+        
+        addMessage(`Seleccioné: ${emotionText}`, 'user');
+        
+        try {
+          const response = await fetch('/api/v1/chatbot/emotion', {
+            method: 'POST',
+            headers: { 
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ emotion: emotion })
+          });
+          
+          if (!response.ok) {
+            throw new Error(`Error ${response.status}`);
+          }
+          
+          const data = await response.json();
+          
+          if (data.error) {
+            addMessage(`Error: ${data.error}`, 'serena');
+          } else {
+            addMessage(data.mensaje, 'serena', data.opciones);
+          }
+          
+        } catch (error) {
+          console.error('Error:', error);
+          addMessage('Hubo un error al procesar tu solicitud. Por favor intenta de nuevo.', 'serena');
+        }
+      });
+    });
+
+    async function sendMessage() {
+      const text = chatInput.value.trim();
+      if (!text) return;
+      
+      addMessage(text, 'user');
+      chatInput.value = "";
+      chatInput.style.height = 'auto';
+      
+      try {
+        const response = await fetch('/api/v1/chatbot/free-text', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ message: text })
+        });
+        
+        const data = await response.json();
+        addMessage(data.reply, 'serena');
+        
+        setTimeout(() => {
+          addMessage('¿Qué te gustaría hacer ahora?', 'serena', null, true);
+        }, 800);
+        
+      } catch (error) {
+        console.error('Error:', error);
+        addMessage('Hubo un error al procesar tu mensaje. Por favor intenta de nuevo.', 'serena');
+      }
+    }
+
+    chatSend.addEventListener("click", sendMessage);
+    
+    chatInput.addEventListener("keypress", (e) => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        sendMessage();
+      }
+    });
+
+    chatInput.addEventListener('input', function() {
+      this.style.height = 'auto';
+      this.style.height = Math.min(this.scrollHeight, 120) + 'px';
+    });
+  </script>
+</body>
+</html>
